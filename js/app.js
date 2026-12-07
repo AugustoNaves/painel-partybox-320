@@ -200,6 +200,7 @@ const onboarding = {
     $('#onbDlg').close();
     App.show(Modules.views()[0]?.id || 'ajustes');
     splash.show(true);
+    installer.schedule(3400); // depois das boas-vindas
   },
 };
 
@@ -366,25 +367,23 @@ async function importBackup(file) {
   toast(n + ' sons importados');
 }
 
-/* ---------- Instalação ---------- */
-let deferredPrompt = null;
+/* ---------- Instalação (Ajustes) — a lógica fica em js/install.js ---------- */
 function renderInstall() {
   const box = $('#installBox');
+  if (!box) return;
   box.innerHTML = '';
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const k = installer.kind;
   const p = h('p', { class: 'muted small' });
-  if (standalone) { p.textContent = 'Instalado na tela inicial.'; box.append(p); return; }
-  if (deferredPrompt) {
-    box.append(h('button', {
-      class: 'btn primary', type: 'button', html: ic('download') + '<span>Instalar o app</span>',
-      onclick: async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice.catch(() => { }); deferredPrompt = null; renderInstall(); },
-    }));
+  if (installer.standalone) { p.textContent = 'Instalado na tela inicial.'; box.append(p); return; }
+  if (k === 'prompt') {
+    box.append(h('button', { class: 'btn primary', type: 'button', html: ic('download') + '<span>Instalar o app</span>', onclick: () => installer.prompt() }));
     return;
   }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  p.textContent = ios
-    ? 'No iPhone: abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".'
-    : 'No Android (Chrome): menu ⋮ → "Instalar app" ou "Adicionar à tela inicial".';
+  if (k === 'ios' || k === 'inapp' || k === 'android-manual') {
+    box.append(h('button', { class: 'btn', type: 'button', html: ic('download') + '<span>Como instalar</span>', onclick: () => installer.show() }));
+    return;
+  }
+  p.textContent = 'No celular, abra este endereço no Chrome (Android) ou no Safari (iPhone) para instalar.';
   box.append(p);
 }
 
@@ -437,8 +436,6 @@ async function boot() {
   App.show(settings.view || Modules.views()[0]?.id);
 
   $('#splash').onclick = () => splash.hide();
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; renderInstall(); });
-  window.addEventListener('appinstalled', () => { deferredPrompt = null; renderInstall(); });
   renderInstall();
 
   document.addEventListener('keydown', e => {
@@ -456,7 +453,7 @@ async function boot() {
   bus.on('lock', () => { if (!App.valid(App.view)) App.show(App.view); App.markNav(); });
 
   if (!settings.onboarded) onboarding.open();
-  else splash.show();
+  else { splash.show(); installer.schedule(3200); }
   if (!persistent) toast('Atenção: este navegador não está salvando os sons (modo privado?)', 5000);
 
   // offline

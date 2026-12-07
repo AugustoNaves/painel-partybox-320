@@ -1,8 +1,8 @@
 // Service worker: deixa o app funcionando sem internet.
-const CACHE = 'painel-festa-v4';
+const CACHE = 'painel-festa-v5';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
-  'js/core.js', 'js/app.js',
+  'js/core.js', 'js/install.js', 'js/app.js',
   'js/modules/sons.js', 'js/modules/locutor.js', 'js/modules/sequencias.js', 'js/modules/jogos.js',
   'js/modules/quiz.js', 'js/modules/sorteio.js', 'js/modules/timer.js', 'js/modules/roteiro.js',
   'js/modules/mic.js', 'js/modules/bloqueio.js',

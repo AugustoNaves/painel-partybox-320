@@ -583,3 +583,46 @@ dialog.onb .btn-row.end{
   .bottom button{padding:6px 0}
   .bottom .nl{font-size:11px;letter-spacing:-.03em}
 }
+
+/* ---------- Aviso de instalação ---------- */
+.install-sheet{
+  position:fixed;z-index:60;
+  left:max(12px,var(--safe-l));right:max(12px,var(--safe-r));
+  bottom:calc(var(--safe-b) + 12px);
+  max-width:460px;margin:0 auto;
+  background:var(--surface-2);border:1px solid var(--line-2);border-top:3px solid var(--accent);
+  border-radius:var(--r-lg);padding:16px;
+  box-shadow:0 18px 48px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;gap:12px;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .26s var(--ease),transform .26s var(--ease);
+}
+.install-sheet.in{opacity:1;transform:none}
+.install-sheet.with-arrow{bottom:calc(var(--safe-b) + 22px)}
+.ins-head{display:flex;gap:12px;align-items:flex-start}
+.ins-ico{flex:none;width:40px;height:40px;border-radius:var(--r);background:var(--accent-weak);color:var(--accent-text);display:grid;place-items:center}
+.ins-ico svg{width:22px;height:22px}
+.ins-txt{flex:1;min-width:0}
+.ins-txt h2{font-size:17px;line-height:1.25;margin:0 0 4px}
+.ins-txt p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
+.ins-x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;color:var(--muted);border-radius:var(--r);display:grid;place-items:center;cursor:pointer}
+.ins-x svg{width:20px;height:20px}
+.ins-x:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.ins-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.ins-steps li{counter-increment:s;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.4;background:var(--surface-3);border-radius:var(--r);padding:10px 12px}
+.ins-steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;display:grid;place-items:center}
+.ins-steps li>span{flex:1;min-width:0}
+.ins-steps b{color:var(--text)}
+.ins-note{color:var(--muted)}
+.ins-glyph{display:inline-grid;place-items:center;width:22px;height:22px;vertical-align:-5px;color:var(--accent-text)}
+.ins-glyph svg{width:18px;height:18px}
+.ins-row{display:flex;gap:8px;justify-content:flex-end}
+.ins-row .btn{min-height:44px}
+.ins-row .btn.primary{flex:1;max-width:220px}
+.ins-arrow{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:28px;height:28px;color:var(--accent);animation:insBob 1.2s var(--ease) infinite alternate}
+.ins-arrow svg{width:28px;height:28px;stroke-width:2.5}
+@keyframes insBob{to{transform:translate(-50%,6px)}}
+@media (prefers-reduced-motion:reduce){
+  .install-sheet{transition:opacity .15s linear;transform:none}
+  .ins-arrow{animation:none}
+}
