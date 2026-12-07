@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<meta name="description" content="Efeitos, avisos e jogos na caixa de som, junto com a música do seu app.">
+<title>Painel da Festa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="row1">
+      <div class="brand-wrap">
+        <h1 class="brand"><img src="icon.svg" alt="" width="28" height="28"><span>Painel da Festa</span></h1>
+        <p class="greet" id="greet" hidden></p>
+      </div>
+      <button id="lockBtn" class="btn-lock" type="button" hidden><span class="fill" aria-hidden="true"></span><span class="ic"></span></button>
+      <button id="stopAll" class="btn-stop" type="button" title="Parar tudo (Esc)"><span class="sq" aria-hidden="true"></span>Parar tudo</button>
+    </div>
+    <div class="row2">
+      <svg class="i ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <input type="range" id="master" min="0" max="100" step="1" aria-label="Volume geral">
+      <output id="masterOut" for="master">90%</output>
+    </div>
+    <div id="playing" class="playing" aria-live="polite"></div>
+  </div>
+</header>
+
+<main id="views">
+  <!-- As telas dos módulos são montadas por js/app.js a partir de js/modules/*.js -->
+
+  <!-- MAIS (módulos que não couberam na barra) -->
+  <section class="view" id="v-mais" hidden>
+    <h2 class="view-title">Mais</h2>
+    <div class="mod-list" id="moreList"></div>
+  </section>
+
+  <!-- AJUSTES (sempre presente) -->
+  <section class="view" id="v-ajustes" hidden>
+    <h2 class="view-title">Ajustes</h2>
+    <div class="card">
+      <h3>Você</h3>
+      <label class="field">Seu nome (opcional) <input type="text" id="optName" maxlength="30" autocomplete="given-name" placeholder="Como quer ser chamado(a)?"></label>
+      <p class="muted small">Aparece na saudação. Nos avisos e sequências, escreva <b>{nome}</b> para o locutor dizer.</p>
+      <div class="btn-row"><button class="btn" id="optOnb" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/></svg>Refazer boas-vindas</button></div>
+    </div>
+    <div class="card">
+      <h3>Módulos</h3>
+      <p class="muted small">Ligue só o que vai usar. Cada módulo com tela vira uma aba. Com mais de 4, as extras vão para "Mais".</p>
+      <p class="muted small" id="modOrder"></p>
+      <div class="mod-list" id="modList"></div>
+    </div>
+    <div class="card">
+      <h3>Como usar com a caixa</h3>
+      <ol class="steps">
+        <li>Pareie a caixa com o celular no Bluetooth.</li>
+        <li>Toque num som: ele sai pela caixa.</li>
+        <li>Adicione o Painel à tela inicial para abrir como app.</li>
+      </ol>
+      <p class="muted small">O Bluetooth atrasa o som em cerca de 0,2 s. É normal.</p>
+      <div id="installBox"></div>
+    </div>
+    <div class="card">
+      <h3>Preferências</h3>
+      <label class="field">Com música tocando em outro app (Spotify, YouTube…)
+        <select id="optMix">
+          <option value="ambient">Tocar junto com a música</option>
+          <option value="transient">Abaixar a música durante o efeito</option>
+          <option value="playback">Pausar a música</option>
+        </select>
+      </label>
+      <p class="muted small">No iPhone, com "tocar junto" ou "abaixar", desligue o modo silencioso. No Android, o Painel já toca junto com a música.</p>
+      <label class="check"><input type="checkbox" id="optWake"> Manter a tela ligada com o app aberto</label>
+      <label class="check"><input type="checkbox" id="optLimiter"> Limitador (evita distorção com vários sons juntos)</label>
+      <p class="muted small">Teclado: 1 a 9 e 0 tocam os 10 primeiros sons da aba. Esc para tudo.</p>
+    </div>
+    <div class="card">
+      <h3>Backup</h3>
+      <p class="muted small">Sons, sequências, roteiro e listas ficam só neste aparelho. Exporte para guardar ou levar para outro.</p>
+      <div class="btn-row">
+        <button class="btn" id="bkExport" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar backup</button>
+        <button class="btn" id="bkImport" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Importar backup</button>
+      </div>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="card">
+      <h3>Restaurar</h3>
+      <div class="btn-row">
+        <button class="btn" id="resDefaults" type="button">Recolocar efeitos padrão</button>
+        <button class="btn danger" id="resAll" type="button">Apagar todos os sons</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom" id="nav" aria-label="Seções"></nav>
+
+<!-- Boas-vindas na primeira vez (e em Ajustes → Refazer boas-vindas) -->
+<dialog id="onbDlg" class="onb">
+  <form method="dialog" id="onbForm">
+    <div id="onbStep1">
+      <div class="stack">
+        <img class="onb-mark" src="icon.svg" alt="" width="56" height="56">
+        <h2 class="onb-title">Painel da Festa</h2>
+        <p class="muted">Efeitos, avisos e jogos saindo pela caixa de som, sem parar a música do seu app.</p>
+        <label class="field">Como quer ser chamado(a)? (opcional) <input type="text" id="onbName" maxlength="30" autocomplete="given-name" placeholder="Seu nome"></label>
+        <p class="muted small">Só para a saudação e para o locutor dizer <b>{nome}</b>.</p>
+        <div class="btn-row end">
+          <button class="btn" type="button" id="onbSkipName">Pular</button>
+          <span class="sp"></span>
+          <button class="btn primary" type="button" id="onbNext">Escolher perfis</button>
+        </div>
+      </div>
+    </div>
+    <div id="onbStep2" hidden>
+      <div class="stack">
+        <h2 id="onbHello">Para que você vai usar?</h2>
+        <p class="muted small">Escolha um ou mais. Cada perfil liga os módulos que ele usa.</p>
+        <div class="profiles" id="onbProfiles"></div>
+        <p class="muted small" id="onbNote"></p>
+        <div class="btn-row end">
+          <button class="btn" type="button" id="onbBack">Voltar</button>
+          <button class="btn" type="button" id="onbSkip">Pular</button>
+          <span class="sp"></span>
+          <button class="btn primary" type="submit">Montar meu painel</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- PIN do modo bloqueado -->
+<dialog id="pinDlg">
+  <form method="dialog" id="pinForm">
+    <h2>Desbloquear</h2>
+    <label class="field">PIN de 4 dígitos <input type="password" id="pinIn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+    <p class="muted small" id="pinMsg"></p>
+    <div class="btn-row end">
+      <span class="sp"></span>
+      <button class="btn" type="button" id="pinCancel">Cancelar</button>
+      <button class="btn primary" type="submit">Desbloquear</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="splash" class="splash" hidden>
+  <div class="meter-led" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="splash-title" id="splashTitle"></p>
+  <p class="splash-sub" id="splashSub"></p>
+</div>
+
+<div id="toast" role="status"></div>
+<script src="js/core.js"></script>
+<script src="js/modules/sons.js"></script>
+<script src="js/modules/locutor.js"></script>
+<script src="js/modules/sequencias.js"></script>
+<script src="js/modules/jogos.js"></script>
+<script src="js/modules/quiz.js"></script>
+<script src="js/modules/sorteio.js"></script>
+<script src="js/modules/timer.js"></script>
+<script src="js/modules/roteiro.js"></script>
+<script src="js/modules/mic.js"></script>
+<script src="js/modules/bloqueio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
